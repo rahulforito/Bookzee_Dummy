@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookzee | Partner Dashboard</title>
+  <link rel="stylesheet" href="/styles/variables.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <style>
+    /* Dashboard Layout */
+    .dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+      background-color: var(--bg-body);
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 50;
+      transition: all var(--transition-normal);
+    }
+    .sidebar-header {
+      padding: var(--spacing-lg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+    .sidebar-nav {
+      padding: var(--spacing-md) 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: var(--spacing-sm) var(--spacing-lg);
+      color: var(--text-secondary);
+      font-weight: 500;
+      gap: var(--spacing-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border-left: 4px solid transparent;
+    }
+    .nav-link:hover {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+    .nav-link.active {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border-left-color: var(--primary);
+    }
+    
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 72px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--spacing-xl);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .content-padded {
+      padding: var(--spacing-xl);
+    }
+    
+    /* Content Views */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+    }
+    .stat-card {
+      padding: var(--spacing-lg);
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: var(--spacing-xs) 0;
+    }
+
+    /* Tables */
+    .table-container {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: var(--spacing-md) var(--spacing-lg);
+      border-bottom: 1px solid var(--border-color);
+    }
+    th {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 0.875rem;
+    }
+    tbody tr:hover {
+      background-color: var(--bg-body);
+    }
+    
+    /* Tabs */
+    .tabs-container {
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: var(--spacing-lg);
+      gap: var(--spacing-lg);
+    }
+    .tab {
+      padding: var(--spacing-sm) 0;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Responsive adjustments */
+    .mobile-nav-toggle { display: none; }
+    
+    @media (max-width: 1024px) {
+      .sidebar { width: 80px; }
+      .sidebar .nav-text, .sidebar-header span { display: none; }
+      .nav-link { justify-content: center; padding: var(--spacing-md); }
+      .nav-link svg { margin: 0; }
+    }
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        bottom: 0;
+        top: auto;
+        height: 60px;
+        width: 100%;
+        flex-direction: row;
+        border-right: none;
+        border-top: 1px solid var(--border-color);
+        z-index: 100;
+      }
+      .sidebar-header { display: none; }
+      .sidebar-nav {
+        display: flex;
+        justify-content: space-around;
+        padding: 0;
+        overflow: visible;
+      }
+      .nav-link {
+        flex-direction: column;
+        border-left: none;
+        border-top: 2px solid transparent;
+        padding: 8px 0;
+        gap: 4px;
+      }
+      .nav-link.active {
+        border-left: none;
+        border-top-color: var(--primary);
+      }
+      .nav-text {
+        display: block !important;
+        font-size: 0.65rem;
+      }
+      .main-content { margin-bottom: 60px; }
+      .topbar { padding: 0 var(--spacing-md); }
+      .content-padded { padding: var(--spacing-md); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold" style="background:var(--primary); color:white; border-radius:50%; width:32px; height:32px;">B</div>
+        <span class="font-bold text-lg">Partner Panel</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-link active" onclick="switchView('home', this)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span class="nav-text">Home</span>
+        </div>
+        <div class="nav-link" onclick="switchView('bookings', this)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <span class="nav-text">Bookings</span>
+        </div>
+        <div class="nav-link" onclick="switchView('barbers', this)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-text">Barbers</span>
+        </div>
+        <div class="nav-link" onclick="switchView('services', this)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>
+          <span class="nav-text">Services</span>
+        </div>
+        <div class="nav-link" onclick="switchView('earnings', this)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span class="nav-text">Earnings</span>
+        </div>
+        <div class="nav-link" onclick="switchView('settings', this)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="nav-text">Settings</span>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="font-bold text-lg">The Grooming Lounge</div>
+        <div class="flex items-center gap-md">
+          <button class="theme-toggle"></button>
+          <div class="flex items-center justify-center w-8 h-8 rounded-full bg-primary-light text-primary font-bold" style="background:var(--primary-light); color:var(--primary); border-radius:50%; width:32px; height:32px;">
+            A
+          </div>
+        </div>
+      </header>
+
+      <div class="content-padded">
+        
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view-section active">
+          <h2 class="font-bold text-2xl mb-lg">Today's Overview</h2>
+          
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="text-sm text-secondary">Today's Bookings</div>
+              <div class="stat-value">24</div>
+              <div class="text-xs text-secondary"><span class="text-primary">+4</span> vs yesterday</div>
+            </div>
+            <div class="stat-card">
+              <div class="text-sm text-secondary">Today's Earnings</div>
+              <div class="stat-value">₹8,450</div>
+              <div class="text-xs text-secondary">Net after commission</div>
+            </div>
+            <div class="stat-card">
+              <div class="text-sm text-secondary">Active Barbers</div>
+              <div class="stat-value">4 / 5</div>
+              <div class="text-xs text-secondary">Vikram is on leave</div>
+            </div>
+            <div class="stat-card">
+              <div class="text-sm text-secondary">Current Queue</div>
+              <div class="stat-value" style="color:var(--color-warning);">3</div>
+              <div class="text-xs text-secondary">~15 mins avg wait time</div>
+            </div>
+          </div>
+
+          <h3 class="font-bold text-xl mb-md">Barber Performance</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barber</th>
+                  <th>Completed</th>
+                  <th>Rating</th>
+                  <th>Earnings</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Rahul Sharma</td>
+                  <td>8</td>
+                  <td>⭐ 4.9</td>
+                  <td>₹2,800</td>
+                </tr>
+                <tr>
+                  <td>Amit Patel</td>
+                  <td>7</td>
+                  <td>⭐ 4.7</td>
+                  <td>₹2,450</td>
+                </tr>
+                <tr>
+                  <td>Suresh Kumar</td>
+                  <td>5</td>
+                  <td>⭐ 4.8</td>
+                  <td>₹1,900</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BOOKINGS VIEW -->
+        <div id="view-bookings" class="view-section">
+          <div class="flex justify-between items-center mb-lg">
+            <h2 class="font-bold text-2xl">Bookings</h2>
+            <input type="date" class="form-input" value="2026-03-15" style="padding: 8px 12px;">
+          </div>
+          
+          <div class="tabs-container">
+            <div class="tab active">Upcoming (12)</div>
+            <div class="tab">Completed (14)</div>
+            <div class="tab">Cancelled (2)</div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Service</th>
+                  <th>Barber</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Karan Mehra</td>
+                  <td>Haircut + Beard</td>
+                  <td>Rahul Sharma</td>
+                  <td>02:30 PM</td>
+                  <td><span class="badge badge-warning">Waiting</span></td>
+                  <td>₹348</td>
+                  <td>
+                    <div class="flex gap-sm">
+                      <button class="btn btn-primary" style="padding: 4px 12px; font-size: 0.75rem;">Start Service</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Arjun Kapoor</td>
+                  <td>Hair Color</td>
+                  <td>Amit Patel</td>
+                  <td>03:15 PM</td>
+                  <td><span class="badge" style="background:#e0e0e0; color:#333;">Pending</span></td>
+                  <td>₹499</td>
+                  <td>
+                    <div class="flex gap-sm">
+                      <button class="btn btn-outline" style="padding: 4px 12px; font-size: 0.75rem;">Accept</button>
+                      <button class="btn btn-ghost" style="padding: 4px 12px; font-size: 0.75rem; color: var(--color-danger);">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BARBERS VIEW -->
+        <div id="view-barbers" class="view-section">
+          <div class="flex justify-between items-center mb-lg">
+            <h2 class="font-bold text-2xl">Barber Management</h2>
+            <button class="btn btn-primary">+ Add Barber</button>
+          </div>
+          
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Experience</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Rahul Sharma</td>
+                  <td>+91 9876543210</td>
+                  <td>5 years</td>
+                  <td><span class="badge badge-success">Active</span></td>
+                  <td>
+                    <button class="btn btn-outline" style="padding: 4px 12px; font-size: 0.75rem;">Edit</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Vikram Singh</td>
+                  <td>+91 9876543211</td>
+                  <td>3 years</td>
+                  <td><span class="badge badge-warning">On Leave</span></td>
+                  <td>
+                    <button class="btn btn-outline" style="padding: 4px 12px; font-size: 0.75rem;">Edit</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SERVICES VIEW -->
+        <div id="view-services" class="view-section">
+          <div class="flex justify-between items-center mb-lg">
+            <h2 class="font-bold text-2xl">Services</h2>
+            <button class="btn btn-primary">+ Add Service</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--spacing-lg);">
+            <div class="card">
+              <div class="flex justify-between items-start mb-md">
+                <div>
+                  <h3 class="font-bold text-lg">Men's Haircut</h3>
+                  <p class="text-sm text-secondary">30 mins</p>
+                </div>
+                <div class="font-bold text-lg text-primary">₹199</div>
+              </div>
+              <div class="flex justify-between items-center mt-md">
+                <span class="badge badge-success">Enabled</span>
+                <div class="flex gap-sm">
+                  <button class="btn btn-ghost" style="padding: 4px 8px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
+                  <button class="btn btn-ghost" style="padding: 4px 8px; color: var(--color-danger);"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="flex justify-between items-start mb-md">
+                <div>
+                  <h3 class="font-bold text-lg">Beard Trim</h3>
+                  <p class="text-sm text-secondary">20 mins</p>
+                </div>
+                <div class="font-bold text-lg text-primary">₹149</div>
+              </div>
+              <div class="flex justify-between items-center mt-md">
+                <span class="badge badge-success">Enabled</span>
+                <div class="flex gap-sm">
+                  <button class="btn btn-ghost" style="padding: 4px 8px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
+                  <button class="btn btn-ghost" style="padding: 4px 8px; color: var(--color-danger);"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Offers -->
+          <div class="flex justify-between items-center mb-md mt-xl">
+            <h2 class="font-bold text-2xl">Bundled Offers</h2>
+            <button class="btn btn-outline">+ Create Offer</button>
+          </div>
+          <div class="card bg-primary-light border-primary" style="background:var(--primary-light); border-color:var(--primary);">
+            <div class="flex justify-between items-center">
+              <div>
+                <h3 class="font-bold text-lg text-primary">Haircut + Beard + D-Tan</h3>
+                <p class="text-sm text-secondary">Promotional offer running until end of month.</p>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-xl text-primary">₹399</div>
+                <div class="text-xs text-secondary" style="text-decoration: line-through;">₹447</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EARNINGS VIEW -->
+        <div id="view-earnings" class="view-section">
+          <h2 class="font-bold text-2xl mb-lg">Earnings Dashboard</h2>
+          
+          <div class="tabs-container">
+            <div class="tab active">Today</div>
+            <div class="tab">Weekly</div>
+            <div class="tab">Monthly</div>
+          </div>
+          
+          <div class="stats-grid">
+            <div class="stat-card" style="background:var(--primary-light); border-color:var(--primary);">
+              <div class="text-sm text-primary font-medium">Net Payout</div>
+              <div class="stat-value text-primary">₹8,450</div>
+              <div class="text-xs text-primary">Will be settled tomorrow 9 AM</div>
+            </div>
+            <div class="stat-card">
+              <div class="text-sm text-secondary">Total Revenue</div>
+              <div class="stat-value">₹8,895</div>
+            </div>
+            <div class="stat-card">
+              <div class="text-sm text-secondary">Bookzee Commission (5%)</div>
+              <div class="stat-value text-danger" style="color:var(--color-danger);">₹445</div>
+            </div>
+          </div>
+          
+          <div class="card mt-lg" style="height: 300px; display:flex; align-items:center; justify-content:center; color:var(--text-tertiary); background:var(--bg-surface-hover);">
+            <p>[ Bar Graph Visualization Placeholder ]<br>Implementation would use Chart.js or Canvas API</p>
+          </div>
+        </div>
+
+        <!-- SETTINGS VIEW -->
+        <div id="view-settings" class="view-section">
+          <h2 class="font-bold text-2xl mb-lg">Shop Settings</h2>
+          
+          <div class="card" style="max-width: 600px;">
+            <div class="form-group">
+              <label class="form-label">Shop Name</label>
+              <input type="text" class="form-input" value="The Grooming Lounge">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-input" value="Connaught Place, New Delhi">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select class="form-input">
+                <option>Men</option>
+                <option>Women</option>
+                <option selected>Unisex</option>
+              </select>
+            </div>
+            
+            <div class="flex gap-md mb-md mt-lg">
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label">Opening Time</label>
+                <input type="time" class="form-input" value="10:00">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label">Closing Time</label>
+                <input type="time" class="form-input" value="21:00">
+              </div>
+            </div>
+            
+            <button class="btn btn-primary mt-md">Save Changes</button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initTheme } from '/js/theme.js';
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+    });
+    
+    // View Switching Logic
+    window.switchView = function(viewId, element) {
+      // Update nav links
+      document.querySelectorAll('.nav-link').forEach(nav => nav.classList.remove('active'));
+      element.classList.add('active');
+      
+      // Update view sections
+      document.querySelectorAll('.view-section').forEach(view => view.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      
+      // On mobile, scroll to top on change
+      window.scrollTo(0,0);
+    };
+  </script>
+</body>
+</html>

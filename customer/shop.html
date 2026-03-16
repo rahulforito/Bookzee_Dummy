@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookzee | Shop Details & Booking</title>
+  <link rel="stylesheet" href="/styles/variables.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <style>
+    body { background-color: var(--bg-body); }
+    .app-layout {
+      max-width: 600px; margin: 0 auto; background-color: var(--bg-surface);
+      min-height: 100vh; box-shadow: var(--shadow-xl); position: relative;
+      padding-bottom: 90px;
+    }
+    
+    /* Header */
+    .top-header {
+      position: absolute; top: var(--spacing-md); left: var(--spacing-md); right: var(--spacing-md);
+      display: flex; justify-content: space-between; z-index: 10;
+    }
+    .circle-btn {
+      width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.5);
+      color: white; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+    }
+
+    /* Images */
+    .hero-image {
+      width: 100%; height: 250px; object-fit: cover;
+    }
+    .shop-meta { padding: var(--spacing-lg); border-bottom: 1px solid var(--border-color); }
+    
+    /* Booking Steps */
+    .booking-container { padding: var(--spacing-lg); }
+    .step-content { display: none; }
+    .step-content.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Service Items */
+    .service-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: var(--spacing-md); border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); margin-bottom: var(--spacing-sm);
+    }
+    .service-info { flex: 1; }
+    .add-btn {
+      border: 1px solid var(--primary); color: var(--primary);
+      padding: 4px 12px; border-radius: var(--radius-sm); font-weight: 500; font-size: 0.875rem;
+    }
+    .add-btn.added { background: var(--primary); color: white; }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; width: 100%; max-width: 600px;
+      background-color: var(--bg-surface); border-top: 1px solid var(--border-color);
+      padding: var(--spacing-md) var(--spacing-lg); display: flex; justify-content: space-between; align-items: center; z-index: 100;
+    }
+    .cart-summary { font-weight: 600; }
+    
+    /* Payment Options */
+    .payment-option {
+      display: flex; align-items: center; gap: var(--spacing-sm);
+      padding: var(--spacing-md); border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); margin-bottom: var(--spacing-sm); cursor: pointer;
+    }
+    .payment-option.selected { border-color: var(--primary); background: var(--primary-light); }
+
+    /* Confirmation */
+    .success-icon {
+      width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); color: var(--color-success);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      margin: var(--spacing-2xl) auto var(--spacing-lg);
+    }
+    .queue-card {
+      background: var(--bg-surface-hover); padding: var(--spacing-lg);
+      border-radius: var(--radius-lg); text-align: center; margin: var(--spacing-lg) 0;
+    }
+    .queue-number { font-size: 3rem; font-weight: bold; color: var(--primary); line-height: 1; margin: var(--spacing-sm) 0; }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Top actions over image -->
+    <div class="top-header">
+      <a href="/customer/dashboard.html" class="circle-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <button class="circle-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      </button>
+    </div>
+
+    <!-- Shop Info -->
+    <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=600&h=400&fit=crop" class="hero-image" alt="The Grooming Lounge">
+    
+    <div class="shop-meta">
+      <div class="flex justify-between items-start mb-xs">
+        <h1 class="text-2xl font-bold">The Grooming Lounge</h1>
+        <div class="badge badge-success">Open</div>
+      </div>
+      <p class="text-secondary text-sm mb-md">1.2 km away • Connaught Place, New Delhi</p>
+      
+      <div class="flex gap-lg text-sm">
+        <div class="flex items-center gap-xs">⭐ <span class="font-bold">4.8</span> (120 reviews)</div>
+        <div class="flex items-center gap-xs">🕒 10:00 AM - 9:00 PM</div>
+      </div>
+    </div>
+
+    <div class="booking-container">
+      
+      <!-- STEP 1: Select Services -->
+      <div id="step-1" class="step-content active">
+        <h2 class="font-bold text-lg mb-md">Select Services</h2>
+        
+        <div class="service-item">
+          <div class="service-info">
+            <div class="font-medium">Men's Haircut</div>
+            <div class="text-sm text-secondary">30 mins Include wash & styling</div>
+            <div class="font-bold mt-xs">₹199</div>
+          </div>
+          <button class="add-btn" onclick="toggleService(this, 199)">ADD</button>
+        </div>
+        
+        <div class="service-item">
+          <div class="service-info">
+            <div class="font-medium">Beard Trim & Styling</div>
+            <div class="text-sm text-secondary">20 mins Precision trim</div>
+            <div class="font-bold mt-xs">₹149</div>
+          </div>
+          <button class="add-btn" onclick="toggleService(this, 149)">ADD</button>
+        </div>
+        
+        <div class="service-item">
+          <div class="service-info">
+            <div class="font-medium">Hair Color</div>
+            <div class="text-sm text-secondary">45 mins Global color</div>
+            <div class="font-bold mt-xs">₹499</div>
+          </div>
+          <button class="add-btn" onclick="toggleService(this, 499)">ADD</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Add-ons -->
+      <div id="step-2" class="step-content">
+        <h2 class="font-bold text-lg mb-sm">Recommended Add-ons</h2>
+        <p class="text-secondary text-sm mb-md">Enhance your grooming experience.</p>
+        
+        <div class="service-item">
+          <div class="service-info">
+            <div class="font-medium">D-Tan Pack</div>
+            <div class="text-sm text-secondary">15 mins removal of sun tan</div>
+            <div class="font-bold mt-xs">₹99</div>
+          </div>
+          <button class="add-btn" onclick="toggleService(this, 99)">ADD</button>
+        </div>
+        
+        <div class="service-item">
+          <div class="service-info">
+            <div class="font-medium">Head Massage</div>
+            <div class="text-sm text-secondary">15 mins Relaxing massage with oil</div>
+            <div class="font-bold mt-xs">₹150</div>
+          </div>
+          <button class="add-btn" onclick="toggleService(this, 150)">ADD</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Cart Summary -->
+      <div id="step-3" class="step-content">
+        <h2 class="font-bold text-lg mb-md">Cart Summary</h2>
+        <div class="card mb-md">
+          <div class="font-semibold mb-sm">The Grooming Lounge</div>
+          <div class="flex justify-between text-sm mb-xs">
+            <span>Selected Services (<span id="cart-items-count">0</span>)</span>
+            <span id="cart-services-total">₹0</span>
+          </div>
+          <div class="flex justify-between text-sm mb-md">
+            <span>Platform Fee</span>
+            <span>₹10</span>
+          </div>
+          <hr style="border:0; border-top:1px dashed var(--border-color); margin:12px 0;">
+          <div class="flex justify-between font-bold">
+            <span>Total Payable</span>
+            <span id="cart-grand-total">₹0</span>
+          </div>
+        </div>
+        <p class="text-xs text-secondary text-center">By continuing, you agree to our Terms and Conditions.</p>
+      </div>
+
+      <!-- STEP 4: Payment Mode -->
+      <div id="step-4" class="step-content">
+        <h2 class="font-bold text-lg mb-md">Payment Mode</h2>
+        <div class="badge badge-warning mb-md w-full" style="display:block; white-space:normal; font-size:12px; font-weight:normal;">
+          <strong>Note:</strong> You only pay the ₹10 booking charge online now. The remaining <span id="payment-remaining">₹0</span> will be paid at the shop.
+        </div>
+        
+        <div class="payment-option selected" onclick="selectPayment(this)">
+          <input type="radio" name="payment" checked style="accent-color: var(--primary);">
+          <div>
+            <div class="font-medium">UPI (GPay, PhonePe, Paytm)</div>
+            <div class="text-xs text-secondary">Fastest method</div>
+          </div>
+        </div>
+        
+        <div class="payment-option" onclick="selectPayment(this)">
+          <input type="radio" name="payment" style="accent-color: var(--primary);">
+          <div>
+            <div class="font-medium">Credit / Debit Card</div>
+            <div class="text-xs text-secondary">All major cards supported</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Booking Confirmation -->
+      <div id="step-5" class="step-content text-center">
+        <div class="success-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2 class="text-2xl font-bold mb-xs">Booking Confirmed!</h2>
+        <p class="text-secondary">Your slot is reserved at The Grooming Lounge.</p>
+        
+        <div class="queue-card">
+          <div class="text-sm font-medium text-secondary uppercase tracking-wide">Your Queue Number</div>
+          <div class="queue-number">42</div>
+          <div class="text-sm text-secondary">Estimated Turn: <strong>15 Mins</strong></div>
+          <div class="text-sm text-secondary mt-xs">Assigned Barber: <strong>Vikram Singh</strong></div>
+        </div>
+
+        <div class="flex justify-center gap-md mt-lg">
+          <a href="/customer/dashboard.html" class="btn btn-outline w-full" style="flex:1;">Cancel</a>
+          <a href="/customer/dashboard.html" class="btn btn-primary w-full" style="flex:1;">Back to Home</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Action Bar (Steps 1-4) -->
+    <div id="bottom-bar" class="bottom-bar">
+      <div>
+        <div class="text-xs text-secondary">Total</div>
+        <div class="text-xl font-bold" id="bottom-total">₹0</div>
+      </div>
+      <button id="next-btn" class="btn btn-primary" onclick="nextStep()" disabled>Continue</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initTheme } from '/js/theme.js';
+    document.addEventListener('DOMContentLoaded', () => { initTheme(); });
+    
+    let currentStep = 1;
+    let totalServices = 0;
+    let itemsCount = 0;
+    const FEE = 10;
+
+    window.toggleService = function(btn, price) {
+      if(btn.classList.contains('added')) {
+        btn.classList.remove('added');
+        btn.innerText = 'ADD';
+        totalServices -= price;
+        itemsCount--;
+      } else {
+        btn.classList.add('added');
+        btn.innerText = 'ADDED';
+        totalServices += price;
+        itemsCount++;
+      }
+      updateTotals();
+    };
+
+    function updateTotals() {
+      const gTotal = totalServices > 0 ? totalServices + FEE : 0;
+      document.getElementById('bottom-total').innerText = '₹' + gTotal;
+      document.getElementById('cart-items-count').innerText = itemsCount;
+      document.getElementById('cart-services-total').innerText = '₹' + totalServices;
+      document.getElementById('cart-grand-total').innerText = '₹' + gTotal;
+      document.getElementById('payment-remaining').innerText = '₹' + totalServices;
+      
+      const nextBtn = document.getElementById('next-btn');
+      if(itemsCount > 0) {
+        nextBtn.removeAttribute('disabled');
+      } else {
+        nextBtn.setAttribute('disabled', 'true');
+      }
+    }
+
+    window.selectPayment = function(el) {
+      document.querySelectorAll('.payment-option').forEach(opt => {
+        opt.classList.remove('selected');
+        opt.querySelector('input').checked = false;
+      });
+      el.classList.add('selected');
+      el.querySelector('input').checked = true;
+    };
+
+    window.nextStep = function() {
+      document.getElementById(`step-${currentStep}`).classList.remove('active');
+      currentStep++;
+      
+      const nextBtn = document.getElementById('next-btn');
+      
+      if(currentStep === 2) {
+        nextBtn.innerText = 'Continue to Cart';
+      } else if(currentStep === 3) {
+        nextBtn.innerText = 'Proceed to Payment';
+      } else if(currentStep === 4) {
+        nextBtn.innerText = `Pay ₹${FEE} Online`;
+      } else if(currentStep === 5) {
+        document.getElementById('bottom-bar').style.display = 'none';
+        document.querySelector('.shop-meta').style.display = 'none';
+        document.querySelector('.hero-image').style.display = 'none';
+      }
+      
+      document.getElementById(`step-${currentStep}`).classList.add('active');
+      window.scrollTo(0,0);
+    };
+  </script>
+</body>
+</html>
